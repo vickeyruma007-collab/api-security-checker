@@ -1,4 +1,5 @@
 import sys
+import urllib.error
 import urllib.request
 
 HEADERS_TO_CHECK = [
@@ -11,13 +12,26 @@ HEADERS_TO_CHECK = [
 def check_url(url: str) -> None:
     if not url.startswith(("http://", "https://")):
         url = "https://" + url
-    req = urllib.request.Request(url, headers={"User-Agent": "api-security-checker/0.1"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "api-security-checker/0.1"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            print(f"URL: {url}")
+            print(f"Status: {resp.status}")
+            for h in HEADERS_TO_CHECK:
+                val = resp.headers.get(h)
+                print(f"  {h}: {'OK' if val else 'MISSING'}")
+    except urllib.error.HTTPError as e:
         print(f"URL: {url}")
-        print(f"Status: {resp.status}")
-        for h in HEADERS_TO_CHECK:
-            val = resp.headers.get(h)
-            print(f"  {h}: {'OK' if val else 'MISSING'}")
+        print(f"HTTP Error: {e.code} {e.reason}")
+    except urllib.error.URLError as e:
+        print(f"URL: {url}")
+        print(f"URL Error: {e.reason}")
+    except TimeoutError:
+        print(f"URL: {url}")
+        print("Error: Request timed out")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
