@@ -12,17 +12,20 @@ HEADERS_TO_CHECK = [
 def check_url(url: str) -> None:
     if not url.startswith(("http://", "https://")):
         url = "https://" + url
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "api-security-checker/0.1"},
-    )
     try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "api-security-checker/0.1"},
+        )
         with urllib.request.urlopen(req, timeout=10) as resp:
             print(f"URL: {url}")
             print(f"Status: {resp.status}")
             for h in HEADERS_TO_CHECK:
                 val = resp.headers.get(h)
                 print(f"  {h}: {'OK' if val else 'MISSING'}")
+    except ValueError as e:
+        print(f"URL: {url}")
+        print(f"Invalid URL: {e}")
     except urllib.error.HTTPError as e:
         print(f"URL: {url}")
         print(f"HTTP Error: {e.code} {e.reason}")
