@@ -7,6 +7,7 @@ HEADERS_TO_CHECK = [
     "X-Frame-Options",
     "X-Content-Type-Options",
     "Strict-Transport-Security",
+    "Referrer-Policy",
 ]
 
 def check_url(url: str) -> None:
