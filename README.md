@@ -24,3 +24,4 @@ python3 check_headers.py https://example.com
 
 ## Note
 Only test URLs you own or have explicit permission to scan.
+- Checks `Referrer-Policy` along with core security headers.
