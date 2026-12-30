@@ -9,6 +9,7 @@ HEADERS_TO_CHECK = [
     "X-Content-Type-Options",
     "Strict-Transport-Security",
     "Referrer-Policy",
+    "Permissions-Policy",
 ]
 
 def check_url(url: str, timeout: int = 10, as_json: bool = False) -> None:
