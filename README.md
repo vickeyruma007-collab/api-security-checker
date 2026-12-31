@@ -1,27 +1,19 @@
 # api-security-checker
 
-Simple Python security tool using `urllib.request` to inspect HTTP security headers.
+Simple Python 3 CLI tool (using standard library `urllib` and `argparse`) to inspect HTTP security headers on authorized targets.
 
-## Usage
-```bash
-python3 check_headers.py https://example.com
-HTTPError
-git add README.md
-git commit -m "Format README.md usage and error handling notes"
-git push
-git status
-api-security-checker
-cat << 'EOF' > README.md
-# api-security-checker
-
-Simple Python security tool using `urllib.request` to inspect HTTP security headers.
+## Checked Headers
+- Content-Security-Policy
+- X-Frame-Options
+- X-Content-Type-Options
+- Strict-Transport-Security
+- Referrer-Policy
+- Permissions-Policy
 
 ## Usage
 python3 check_headers.py https://example.com
+python3 check_headers.py https://example.com --timeout 5
+python3 check_headers.py https://example.com --timeout 5 --json
 
-## Error Handling
-- Handles `HTTPError`, `URLError`, `TimeoutError`, and `ValueError` (including invalid IPv6 URLs).
-
-## Note
-Only test URLs you own or have explicit permission to scan.
-- Checks `Referrer-Policy` along with core security headers.
+## Scope & Ethics
+Use only on domains or APIs you own or have explicit written authorization to test.
