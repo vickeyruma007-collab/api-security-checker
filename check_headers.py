@@ -12,7 +12,7 @@ HEADERS_TO_CHECK = [
     "Permissions-Policy",
 ]
 
-def check_url(url: str, timeout: int = 10, as_json: bool = False) -> None:
+def check_url(url: str, timeout: int = 10, as_json: bool = False, output_path=None) -> None:
     req = urllib.request.Request(
         url,
         headers={"User-Agent": "api-security-checker/0.2"},
@@ -39,6 +39,17 @@ def check_url(url: str, timeout: int = 10, as_json: bool = False) -> None:
     except TimeoutError:
         result["error"] = "Request timed out"
 
+    if output_path:
+        out_file = Path(output_path)
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        if out_file.suffix.lower() == '.md':
+            lines = ['# Security Header Report: ' + str(result['url']), '', '- Status: ' + str(result['status']), '- Error: ' + str(result['error']), '', '| Header | Status |', '| --- | --- |']
+            for h, state in result['headers'].items():
+                lines.append('| `' + h + '` | ' + str(state) + ' |')
+            out_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        else:
+            out_file.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        print('Saved report to', out_file)
     if as_json:
         print(json.dumps(result, indent=2))
         return
@@ -56,8 +67,9 @@ def main() -> None:
     parser.add_argument("url", help="Target URL (authorized testing only)")
     parser.add_argument("--timeout", type=int, default=10, help="Request timeout in seconds")
     parser.add_argument("--json", action="store_true", help="Output result as JSON")
+    parser.add_argument("--output", "-o", default=None, help="Save report to .json or .md file")
     args = parser.parse_args()
-    check_url(args.url, timeout=args.timeout, as_json=args.json)
+    check_url(args.url, timeout=args.timeout, as_json=args.json, output_path=args.output)
 
 if __name__ == "__main__":
     main()
